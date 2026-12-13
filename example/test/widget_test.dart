@@ -1,27 +1,28 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility that Flutter provides. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
+import 'package:bluetooth_peripheral_example/main.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:bluetooth_peripheral_example/main.dart';
-
 void main() {
-  testWidgets('Verify Platform version', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(MyApp());
-
-    // Verify that platform version is retrieved.
-    expect(
-      find.byWidgetPredicate(
-        (Widget widget) => widget is Text &&
-                           widget.data.startsWith('Running on:'),
-      ),
-      findsOneWidget,
+  testWidgets('the button starts and stops advertising', (tester) async {
+    var advertising = false;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('dev.nitsche.bluetooth_peripheral/methods'),
+      (call) async {
+        if (call.method == 'startService') advertising = true;
+        if (call.method == 'stopService') advertising = false;
+        return call.method == 'isAdvertising' ? advertising : null;
+      },
     );
+    await tester.pumpWidget(const MyApp());
+
+    await tester.tap(find.text('Start'));
+    await tester.pumpAndSettle();
+    expect(advertising, true);
+    expect(find.text('Advertising'), findsOneWidget);
+
+    await tester.tap(find.text('Stop'));
+    await tester.pumpAndSettle();
+    expect(advertising, false);
+    expect(find.text('Not advertising'), findsOneWidget);
   });
 }

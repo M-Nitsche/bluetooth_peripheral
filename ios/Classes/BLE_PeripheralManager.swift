@@ -5,6 +5,8 @@
 //  Created by Olivier Robin on 30/10/2016.
 //  Copyright © 2016 fr.ormaa. All rights reserved.
 //
+//  Adapted from https://github.com/ormaa/Bluetooth-LE-IOS-Swift (MIT, see THIRD_PARTY_NOTICES).
+//
 
 import Foundation
 import CoreBluetooth
@@ -16,7 +18,6 @@ import CoreBluetooth
 // UUID of peripheral service, and characteristics
 // can be generated using "uuidgen" under osx console
 
-let peripheralName = "GymWithMehhhhhhhh";
 let userServiceUUID = "50189210-7EB7-4502-BAFE-8E95DCC9C536";
 
 //Characteristics
@@ -117,7 +118,7 @@ class BLEPeripheralManager : NSObject, CBPeripheralManagerDelegate {
             print("Error adding services: \(error?.localizedDescription ?? "Error")")
         }
         else {
-            let advertisement: [String : Any] = [CBAdvertisementDataServiceUUIDsKey : [service.uuid]] //CBAdvertisementDataLocalNameKey: peripheralName]
+            let advertisement: [String : Any] = [CBAdvertisementDataServiceUUIDsKey : [service.uuid]]
             // start the advertisement
             self.localPeripheralManager.startAdvertising(advertisement)
             
